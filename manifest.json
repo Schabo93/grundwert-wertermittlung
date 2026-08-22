@@ -1,0 +1,21 @@
+{
+  "name": "GRUNDWERT",
+  "short_name": "GRUNDWERT",
+  "description": "Professioneller Immobilienwert-Rechner nach ImmoWertV",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    {
+      "src": "icon-192.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "icon-512.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

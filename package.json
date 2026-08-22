@@ -1,0 +1,26 @@
+{
+  "name": "grundwert",
+  "version": "1.0.1",
+  "description": "Desktop-App für Wertermittlung",
+  "main": "main.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Schabo93/sachwert-ertragswertverfahren-rechner.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Schabo93/sachwert-ertragswertverfahren-rechner/issues"
+  },
+  "homepage": "https://github.com/Schabo93/sachwert-ertragswertverfahren-rechner#readme",
+  "devDependencies": {
+    "electron": "^43.4.0",
+    "electron-builder": "^26.15.3",
+    "electron-packager": "^17.1.2"
+  }
+}

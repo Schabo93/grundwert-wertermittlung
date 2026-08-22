@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GRUNDWERT</title>
+    <meta name="description" content="Schnelle und professionelle Berechnung des Sachwerts und Ertragswerts nach ImmoWertV.">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1e3a8a">
+    <link rel="apple-touch-icon" href="icon-192.jpg">
+    <link rel="stylesheet" href="styles.css?v=3">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="header-content">
+                <h1>GRUNDWERT</h1>
+                <p class="subtitle">Verfahrensrechner</p>
+            </div>
+            <div class="tab-nav">
+                <button class="tab-btn active" data-target="sachwert-view" id="tab-sachwert">Sachwert</button>
+                <button class="tab-btn" data-target="ertragswert-view" id="tab-ertragswert">Ertragswert</button>
+                <button class="tab-btn" data-target="vergleichswert-view" id="tab-vergleichswert">Vergleichswert</button>
+                <button class="tab-btn" data-target="zusammenfassung-view" id="tab-zusammenfassung">Zusammenfassung</button>
+            </div>
+        </header>
+
+        <!-- SACHWERT VIEW -->
+        <div id="sachwert-view" class="view-container active">
+            <main class="calculator-grid">
+                
+                <!-- Section 1: Basisdaten -->
+                <section class="card section-basis">
+                    <h2>1. Berechnungsbasis</h2>
+                    
+                    <div class="input-group">
+                        <label for="bgf">Brutto-Grundfläche (BGF)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="bgf" placeholder="0.00" step="0.01" min="0">
+                            <span class="unit">m²</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="bpiSelect">BPI Stichtag</label>
+                        <select id="bpiSelect">
+                            <option value="197.9">2026 - 2. Quartal (Mai)</option>
+                            <option value="193.2" selected>2026 - 1. Quartal (Februar)</option>
+                            
+                            <option value="190.6">2025 - 4. Quartal (November)</option>
+                            <option value="189.6">2025 - 3. Quartal (August)</option>
+                            <option value="188.6">2025 - 2. Quartal (Mai)</option>
+                            <option value="187.2">2025 - 1. Quartal (Februar)</option>
+                            
+                            <option value="184.7">2024 - 4. Quartal (November)</option>
+                            <option value="184.0">2024 - 3. Quartal (August)</option>
+                            <option value="182.7">2024 - 2. Quartal (Mai)</option>
+                            <option value="181.3">2024 - 1. Quartal (Februar)</option>
+                            
+                            <option value="179.2">2023 - 4. Quartal (November)</option>
+                            <option value="178.5">2023 - 3. Quartal (August)</option>
+                            <option value="178.0">2023 - 2. Quartal (Mai)</option>
+                            <option value="176.6">2023 - 1. Quartal (Februar)</option>
+                            
+                            <option value="171.9">2022 - 4. Quartal (November)</option>
+                            <option value="167.9">2022 - 3. Quartal (August)</option>
+                            <option value="163.7">2022 - 2. Quartal (Mai)</option>
+                            <option value="153.7">2022 - 1. Quartal (Februar)</option>
+                            
+                            <option value="147.2">2021 - 4. Quartal (November)</option>
+                            <option value="144.2">2021 - 3. Quartal (August)</option>
+                            <option value="139.4">2021 - 2. Quartal (Mai)</option>
+                            <option value="134.2">2021 - 1. Quartal (Februar)</option>
+                            
+                            <option value="132.5">2020 - 4. Quartal (November)</option>
+                            <option value="132.9">2020 - 3. Quartal (August)</option>
+                            <option value="131.8">2020 - 2. Quartal (Mai)</option>
+                            <option value="131.2">2020 - 1. Quartal (Februar)</option>
+                            
+                            <option value="custom">-- Andere (Manuelle Eingabe) --</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="bpiWert">Baupreisindex (2010 = 100)</label>
+                        <input type="number" id="bpiWert" placeholder="0.0" step="0.1" min="100" value="189.1">
+                        <p class="help-text mt-1"><a href="https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Baupreise-Immobilienpreisindex/_inhalt.html" target="_blank" rel="noopener" style="color: var(--primary-color); text-decoration: none;">Aktuelle Werte bei Destatis prüfen</a></p>
+                    </div>
+                </section>
+
+                <!-- Section 2: Normalherstellungskosten -->
+                <section class="card section-nhk">
+                    <h2>2. Normalherstellungskosten (inkl. BNK)</h2>
+                    
+                    <div class="input-group">
+                        <label for="nhkBasis">NHK im Basisjahr (2010)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="nhkBasis" placeholder="0.00" step="0.01" min="0">
+                            <span class="unit">€ / m²</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="regionalfaktor">Regionalfaktor</label>
+                        <input type="number" id="regionalfaktor" placeholder="1.00" step="0.01" min="0" value="1.0">
+                    </div>
+                    
+                    <div class="result-row highlight-result">
+                        <span>NHK am Wertermittlungsstichtag</span>
+                        <span class="value" id="res_nhkStichtag">0,00 € / m²</span>
+                    </div>
+                </section>
+
+                <!-- Section 3: Herstellungskosten -->
+                <section class="card section-hk">
+                    <h2>3. Herstellungskosten (inkl. BNK)</h2>
+                    
+                    <div class="result-row">
+                        <span>Normgebäude</span>
+                        <span class="value" id="res_normgebaeude">0,00 €</span>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="zuAbschlaege">Zu-/Abschläge (pauschal)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="zuAbschlaege" placeholder="0.00" step="0.01">
+                            <span class="unit">€</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="besBauteileHk">Besondere Bauteile</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="besBauteileHk" placeholder="0.00" step="0.01">
+                            <span class="unit">€</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="besEinrichtungen">Besondere Einrichtungen</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="besEinrichtungen" placeholder="0.00" step="0.01">
+                            <span class="unit">€</span>
+                        </div>
+                    </div>
+
+                    <div class="result-row highlight-result total-line">
+                        <span>Gebäudeherstellungskosten</span>
+                        <span class="value" id="res_gebaeudeherstellungskosten">0,00 €</span>
+                    </div>
+                </section>
+
+                <!-- Section 4: Alterswertminderung -->
+                <section class="card section-awm">
+                    <h2>4. Alterswertminderung (linear)</h2>
+                    
+                    <div class="form-row">
+                        <div class="input-group half">
+                            <label for="gnd">Gesamtnutzungsdauer (GND)</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="gnd" placeholder="0" min="1" step="1">
+                                <span class="unit">Jahre</span>
+                            </div>
+                        </div>
+                        <div class="input-group half">
+                            <label for="rnd">Restnutzungsdauer (RND)</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="rnd" placeholder="0" min="0" step="1">
+                                <span class="unit">Jahre</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="result-row">
+                        <span>Alterswertminderungsfaktor</span>
+                        <span class="value" id="res_awmFaktor">0,00 %</span>
+                    </div>
+                    
+                    <div class="result-row negative">
+                        <span>Abzug für Wertminderung</span>
+                        <span class="value" id="res_awmBetrag">- 0,00 €</span>
+                    </div>
+                </section>
+
+                <!-- Section 5: Zeitwert & Gebäudesachwert -->
+                <section class="card section-zeitwert">
+                    <h2>5. Zeitwert & Gebäudesachwert</h2>
+                    
+                    <div class="result-row">
+                        <span>Gebäude (Zeitwert)</span>
+                        <span class="value" id="res_gebaeudeZeitwert">0,00 €</span>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="garage">Garage / Stellplätze</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="garage" placeholder="0.00" step="0.01" min="0">
+                            <span class="unit">€</span>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="besBauteileZeit">Besondere Bauteile (außen)</label>
+                        <p class="help-text">Treppen, Überdachung, Balkon</p>
+                        <div class="input-with-unit">
+                            <input type="number" id="besBauteileZeit" placeholder="0.00" step="0.01" min="0">
+                            <span class="unit">€</span>
+                        </div>
+                    </div>
+
+                    <div class="result-row highlight-result total-line">
+                        <span>Gebäudesachwert (inkl. BNK)</span>
+                        <span class="value" id="res_gebaeudesachwert">0,00 €</span>
+                    </div>
+                </section>
+
+                <!-- Section 6: Außenanlagen & Bodenwert -->
+                <section class="card section-gesamt">
+                    <h2>6. Außenanlagen & Bodenwert</h2>
+                    
+                    <div class="input-group">
+                        <label for="aussenanlagenProzent">Sachwert der Außenanlagen</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="aussenanlagenProzent" placeholder="0.0" step="0.1" min="0">
+                            <span class="unit">%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="result-row">
+                        <span>Wert der Außenanlagen</span>
+                        <span class="value" id="res_aussenanlagenBetrag">0,00 €</span>
+                    </div>
+                    
+                    <div class="result-row total-line">
+                        <span>Sachwert (Gebäude & Außenanl.)</span>
+                        <span class="value" id="res_sachwertGebaudeAussen">0,00 €</span>
+                    </div>
+
+                    <div class="input-group mt-3">
+                        <label for="bodenwert">Bodenwert</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="bodenwert" class="sync-bodenwert" placeholder="0.00" step="0.01" min="0">
+                            <span class="unit">€</span>
+                        </div>
+                    </div>
+
+                    <div class="result-row highlight-result primary-result">
+                        <span>Vorläufiger Sachwert</span>
+                        <span class="value" id="res_vorlaeufigerSachwert">0,00 €</span>
+                    </div>
+                </section>
+
+                <!-- Section 7: Marktanpassung -->
+                <section class="card section-marktanpassung">
+                    <h2>7. Marktanpassung & Endergebnis</h2>
+                    
+                    <div class="input-group">
+                        <label for="sachwertfaktor">Sachwertfaktor (Marktanpassung) <span class="tooltip" data-tooltip="Passt den ermittelten Sachwert an die tatsächlichen Gegebenheiten des regionalen Immobilienmarktes an.">(?)</span></label>
+                        <input type="number" id="sachwertfaktor" placeholder="1.00" step="0.01" min="0">
+                    </div>
+
+                    <div class="result-row">
+                        <span>Marktangepasster Wert (vor boG)</span>
+                        <span class="value" id="res_wertVorBog">0,00 €</span>
+                    </div>
+
+                    <div class="input-group mt-3">
+                        <label for="bog">Besondere obj. Grundstücksmerkmale</label>
+                        <p class="help-text">z.B. Instandhaltungsstau (wird als positiver Wert abgezogen)</p>
+                        <div class="input-with-unit">
+                            <input type="number" id="bog" placeholder="0.00" step="0.01" min="0">
+                            <span class="unit">€</span>
+                        </div>
+                    </div>
+                    
+                    <div class="result-row final-result total-line mt-4">
+                        <span>Marktangepasster Sachwert</span>
+                        <span class="value" id="res_marktanSachwert">0,00 €</span>
+                    </div>
+
+                    <div class="result-row final-result rounded-result">
+                        <span>Gerundet</span>
+                        <span class="value" id="res_gerundet">0 €</span>
+                    </div>
+                    
+                </section>
+            </main>
+        </div>
+
+
+        <!-- ERTRAGSWERT VIEW -->
+        <div id="ertragswert-view" class="view-container">
+            <main class="calculator-grid">
+                
+                <section class="card section-ertrag">
+                    <h2>1. Jahresrohertrag (Mieten)</h2>
+                    <p class="help-text">Nachhaltig erzielbare, ortsübliche Nettokaltmieten</p>
+                    
+                    <div id="rent-items-container">
+                        <!-- Dynamic items -->
+                    </div>
+
+                    <div class="action-buttons mt-3">
+                        <button type="button" class="secondary-btn small-btn" id="btnAddWohnung">+ Wohnung</button>
+                        <button type="button" class="secondary-btn small-btn" id="btnAddStellplatz">+ Stellplatz/Garage</button>
+                    </div>
+
+                    <div class="result-row highlight-result mt-4">
+                        <span>Jahresrohertrag gesamt</span>
+                        <span class="value" id="res_jahresrohertrag">0,00 €</span>
+                    </div>
+                </section>
+                
+                <section class="card section-bewirtschaftung">
+                    <h2>2. Bewirtschaftungskosten</h2>
+                    <div class="input-group">
+                        <label for="bwkProzent">Bewirtschaftungskosten (in % der Nettokaltmiete p.a.)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="bwkProzent" placeholder="20.00" step="0.01" min="0" value="20.00">
+                            <span class="unit">%</span>
+                        </div>
+                    </div>
+                    <div class="result-row negative">
+                        <span>Abzug Bewirtschaftungskosten</span>
+                        <span class="value" id="res_bwkBetrag">- 0,00 €</span>
+                    </div>
+                    <div class="result-row highlight-result total-line">
+                        <span>Jahresreinertrag gesamt</span>
+                        <span class="value" id="res_jahresreinertrag">0,00 €</span>
+                    </div>
+                </section>
+
+                <section class="card section-bodenwertverzinsung">
+                    <h2>3. Bodenwert & Verzinsung</h2>
+                    <div class="input-group">
+                        <label for="bodenwert_ertrag">Bodenwert</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="bodenwert_ertrag" class="sync-bodenwert" placeholder="0.00" step="0.01" min="0">
+                            <span class="unit">€</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="liegenschaftszins">Liegenschaftszins (p) <span class="tooltip" data-tooltip="Der Liegenschaftszinssatz spiegelt die marktübliche Verzinsung des Grundstücks wider.">(?)</span></label>
+                        <div class="input-with-unit">
+                            <input type="number" id="liegenschaftszins" placeholder="2.00" step="0.01" min="0" value="2.00">
+                            <span class="unit">%</span>
+                        </div>
+                    </div>
+                    <div class="result-row negative">
+                        <span>Bodenwertverzinsung</span>
+                        <span class="value" id="res_bodenwertverzinsung">- 0,00 €</span>
+                    </div>
+                    <div class="result-row highlight-result total-line">
+                        <span>Reinertragsanteil bauliche Anlage</span>
+                        <span class="value" id="res_reinertragGebaeude">0,00 €</span>
+                    </div>
+                </section>
+
+                <section class="card section-vervielfaeltiger">
+                    <h2>4. Gebäudeertragswert (Vervielfältiger)</h2>
+                    <div class="input-group">
+                        <label for="rnd_ertrag">Restnutzungsdauer (RND)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="rnd_ertrag" placeholder="0" min="0" step="1">
+                            <span class="unit">Jahre</span>
+                        </div>
+                    </div>
+                    <div class="result-row">
+                        <span>Vervielfältiger (Barwertfaktor nach ImmoWertV)</span>
+                        <span class="value" id="res_vervielfaeltiger">0,00</span>
+                    </div>
+                    <div class="result-row highlight-result total-line">
+                        <span>Ertragswert der baulichen Anlagen</span>
+                        <span class="value" id="res_ertragswertGebaeude">0,00 €</span>
+                    </div>
+                </section>
+
+                <section class="card section-ertrag-gesamt">
+                    <h2>5. Marktanpassung & Endergebnis</h2>
+                    
+                    <div class="result-row primary-result">
+                        <span>Vorläufiger Ertragswert</span>
+                        <span class="value" id="res_vorlaeufigerErtragswert">0,00 €</span>
+                    </div>
+
+                    <div class="input-group mt-3">
+                        <label for="bog_ertrag">Besondere obj. Grundstücksmerkmale (boG)</label>
+                        <p class="help-text">z.B. Instandhaltungsstau (wird als positiver Wert abgezogen)</p>
+                        <div class="input-with-unit">
+                            <input type="number" id="bog_ertrag" placeholder="0.00" step="0.01" min="0">
+                            <span class="unit">€</span>
+                        </div>
+                    </div>
+                    
+                    <div class="result-row final-result total-line mt-4">
+                        <span>Marktangepasster Ertragswert</span>
+                        <span class="value" id="res_marktanErtragswert">0,00 €</span>
+                    </div>
+
+                    <div class="result-row final-result rounded-result">
+                        <span>Gerundet</span>
+                        <span class="value" id="res_ertragswertGerundet">0 €</span>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+        <!-- VERGLEICHSWERT VIEW -->
+        <div id="vergleichswert-view" class="view-container">
+            <main class="calculator-grid">
+                
+                <section class="card section-vergleich-objekte">
+                    <h2>1. Vergleichsobjekte (Kaufpreissammlung)</h2>
+                    <p class="help-text">Geben Sie hier bekannte Referenzkäufe (Vergleichspreise) ein.</p>
+                    
+                    <div id="vgl-items-container">
+                        <!-- Dynamic items -->
+                    </div>
+
+                    <div class="action-buttons mt-3">
+                        <button type="button" class="secondary-btn small-btn" id="btnAddVgl">+ Vergleichsobjekt hinzufügen</button>
+                    </div>
+
+                    <div class="result-row highlight-result mt-4">
+                        <span>Durchschnittlicher Vergleichspreis</span>
+                        <span class="value" id="res_vglDurchschnitt">0,00 € / m²</span>
+                    </div>
+                </section>
+                
+                <section class="card section-vergleich-anpassung">
+                    <h2>2. Anpassung an das Bewertungsobjekt</h2>
+                    <div class="input-group">
+                        <label for="vglIndexProzent">Indexanpassung an den Stichtag</label>
+                        <p class="help-text">Zeitliche Marktentwicklung (Zu-/Abschlag)</p>
+                        <div class="input-with-unit">
+                            <input type="number" id="vglIndexProzent" placeholder="0.00" step="0.01">
+                            <span class="unit">%</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="vglLageProzent">Anpassung für Lage/Zustand/Ausstattung</label>
+                        <p class="help-text">Zusammengefasster Zu-/Abschlag</p>
+                        <div class="input-with-unit">
+                            <input type="number" id="vglLageProzent" placeholder="0.00" step="0.01">
+                            <span class="unit">%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="result-row highlight-result total-line mt-3">
+                        <span>Angepasster Vergleichspreis</span>
+                        <span class="value" id="res_vglAngepasst">0,00 € / m²</span>
+                    </div>
+                </section>
+
+                <section class="card section-vergleich-wert">
+                    <h2>3. Berechnung des Vergleichswerts</h2>
+                    <div class="input-group">
+                        <label for="vglWohnflaeche">Wohn-/Nutzfläche des Bewertungsobjekts</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="vglWohnflaeche" placeholder="0.00" step="0.01" min="0">
+                            <span class="unit">m²</span>
+                        </div>
+                    </div>
+                    <div class="result-row primary-result mt-3">
+                        <span>Vorläufiger Vergleichswert</span>
+                        <span class="value" id="res_vorlaeufigerVergleichswert">0,00 €</span>
+                    </div>
+                </section>
+
+                <section class="card section-vergleich-gesamt">
+                    <h2>4. Marktanpassung & Endergebnis</h2>
+                    
+                    <div class="input-group">
+                        <label for="bog_vgl">Besondere obj. Grundstücksmerkmale (boG)</label>
+                        <p class="help-text">z.B. Instandhaltungsstau (wird als positiver Wert abgezogen)</p>
+                        <div class="input-with-unit">
+                            <input type="number" id="bog_vgl" class="sync-bog" placeholder="0.00" step="0.01">
+                            <span class="unit">€</span>
+                        </div>
+                    </div>
+                    
+                    <div class="result-row final-result total-line mt-4">
+                        <span>Marktangepasster Vergleichswert</span>
+                        <span class="value" id="res_marktanVergleichswert">0,00 €</span>
+                    </div>
+
+                    <div class="result-row final-result rounded-result">
+                        <span>Gerundet</span>
+                        <span class="value" id="res_vergleichswertGerundet">0 €</span>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+        
+        <!-- ZUSAMMENFASSUNG VIEW -->
+        <div id="zusammenfassung-view" class="view-container">
+            <main class="calculator-grid">
+                <section class="card section-zusammenfassung">
+                    <h2>Übersicht der Wertermittlungsverfahren</h2>
+                    <div style="position: relative; height:40vh; width:100%">
+                        <canvas id="resultsChart"></canvas>
+                    </div>
+                    
+                    <div class="result-row final-result rounded-result mt-4">
+                        <span>Sachwert (gerundet)</span>
+                        <span class="value" id="summary_sachwert">0 €</span>
+                    </div>
+                    <div class="result-row final-result rounded-result">
+                        <span>Ertragswert (gerundet)</span>
+                        <span class="value" id="summary_ertragswert">0 €</span>
+                    </div>
+                    <div class="result-row final-result rounded-result">
+                        <span>Vergleichswert (gerundet)</span>
+                        <span class="value" id="summary_vergleichswert">0 €</span>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <div class="action-bar">
+            <button type="button" id="btnExport" class="secondary-btn" onclick="exportData()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Exportieren
+            </button>
+            <button type="button" id="btnImport" class="secondary-btn" onclick="document.getElementById('importFile').click()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                Importieren
+            </button>
+            <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(event)">
+            <button type="button" id="btnReset" class="secondary-btn" onclick="resetCalculator()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+                Zurücksetzen
+            </button>
+            <button id="btnPrint" class="primary-btn" onclick="window.print()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                Drucken
+            </button>
+        </div>
+        
+    </div>
+
+    <script src="script.js?v=12"></script>
+</body>
+</html>

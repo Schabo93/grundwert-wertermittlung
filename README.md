@@ -1,4 +1,4 @@
-# Grundwert - Sachwert & Ertragswert Rechner
+# Grundwert - Sachwert-, Ertragswertund Vergleichswert Rechner
 
 Eine Desktop-Anwendung (Electron) zur Wertermittlung von Immobilien mithilfe des Sachwert- und Ertragswertverfahrens. 
 

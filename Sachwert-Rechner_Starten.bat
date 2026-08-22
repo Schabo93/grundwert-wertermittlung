@@ -1,3 +1,0 @@
-@echo off
-echo Starte Sachwert-Rechner...
-start index.html

@@ -40,11 +40,11 @@
                     <p class="help-text">Lade hier ein Exposé oder Dokument als PDF hoch, um automatisch Daten zu extrahieren.</p>
                     
                     <div class="input-group mt-3">
-                        <input type="file" id="pdfUpload" accept="application/pdf" style="padding: 10px; border: 1px dashed var(--border-color); width: 100%; border-radius: var(--border-radius);">
+                        <input type="file" id="pdfUpload" accept="application/pdf" multiple style="padding: 10px; border: 1px dashed var(--border-color); width: 100%; border-radius: var(--border-radius);">
                     </div>
                     
                     <div id="pdfLoading" style="display: none;" class="mt-3">
-                        <p style="color: var(--primary-color); font-weight: 500;">Lese PDF... Bitte warten.</p>
+                        <p style="color: var(--primary-color); font-weight: 500;">Lese PDF(s)... Bitte warten.</p>
                     </div>
 
                     <div id="extractedData" style="display: none;" class="mt-4">
@@ -61,13 +61,18 @@
                         </div>
                         
                         <div class="input-group">
-                            <label>3. Belastungen im Grundbuch</label>
-                            <textarea id="extBelastungen" rows="3" placeholder="Keine offensichtlichen Hinweise gefunden..."></textarea>
+                            <label>3. Belastungen im Grundbuch (Dienstbarkeiten etc.)</label>
+                            <textarea id="extBelastungen" rows="4" placeholder="Keine offensichtlichen Hinweise gefunden..."></textarea>
                         </div>
                         
                         <div class="input-group">
                             <label>4. Ist das Objekt vermietet?</label>
                             <input type="text" id="extVermietet" placeholder="Unbekannt">
+                        </div>
+
+                        <div class="input-group">
+                            <label>5. Ausstattung & Baubeschreibung</label>
+                            <textarea id="extAusstattung" rows="5" placeholder="Erkannte Details wie Baujahr, Heizung, Fenster, Dach..."></textarea>
                         </div>
                     </div>
                 </section>

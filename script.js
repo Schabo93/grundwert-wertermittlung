@@ -486,8 +486,8 @@ document.addEventListener('DOMContentLoaded', () => {
     
     if (pdfUpload) {
         pdfUpload.addEventListener('change', async function(e) {
-            const file = e.target.files[0];
-            if (!file) return;
+            const files = e.target.files;
+            if (!files || files.length === 0) return;
             
             if (typeof pdfjsLib === 'undefined') {
                 alert('PDF.js Bibliothek konnte nicht geladen werden. Bitte prüfe deine Internetverbindung.');
@@ -500,15 +500,19 @@ document.addEventListener('DOMContentLoaded', () => {
             extractedData.style.display = 'none';
             
             try {
-                const arrayBuffer = await file.arrayBuffer();
-                const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
                 let fullText = '';
                 
-                for (let i = 1; i <= pdf.numPages; i++) {
-                    const page = await pdf.getPage(i);
-                    const textContent = await page.getTextContent();
-                    const pageText = textContent.items.map(item => item.str).join(' ');
-                    fullText += pageText + ' \n';
+                for (let f = 0; f < files.length; f++) {
+                    const file = files[f];
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
+                    
+                    for (let i = 1; i <= pdf.numPages; i++) {
+                        const page = await pdf.getPage(i);
+                        const textContent = await page.getTextContent();
+                        const pageText = textContent.items.map(item => item.str).join(' ');
+                        fullText += pageText + ' \n';
+                    }
                 }
                 
                 // Regex Extractions
@@ -516,6 +520,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const extWohnflaeche = document.getElementById('extWohnflaeche');
                 const extBelastungen = document.getElementById('extBelastungen');
                 const extVermietet = document.getElementById('extVermietet');
+                const extAusstattung = document.getElementById('extAusstattung');
                 
                 // 1. Grundstücksgröße
                 const grundstueckMatch = fullText.match(/(?:Grundstück|Grundstücksfläche|Grundstücksgröße|Fläche)[^\d]*?(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d+)?)\s*m²/i);
@@ -527,16 +532,30 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (wohnflaecheMatch) extWohnflaeche.value = wohnflaecheMatch[1] + ' m²';
                 else extWohnflaeche.value = 'Nicht gefunden';
                 
-                // 3. Belastungen (Abt II / Abt III)
+                // 3. Belastungen (Abt II / Abt III & Grunddienstbarkeiten)
                 const belastungen = [];
-                if (/Abt\.?\s*II|Abteilung\s*II|Dienstbarkeit|Wohnrecht|Nießbrauch|Reallast/i.test(fullText)) {
-                    belastungen.push("Hinweise auf Eintragungen in Abt. II (z.B. Dienstbarkeiten) gefunden.");
+                const gefundeneRechte = [];
+                const searchTerms = ['Wegerecht', 'Geh- und Fahrrecht', 'Gehrecht', 'Fahrrecht', 'Leitungsrecht', 'Wohnrecht', 'Nießbrauch', 'Reallast', 'Dienstbarkeit', 'Erbbaurecht'];
+                
+                searchTerms.forEach(term => {
+                    const regex = new RegExp(term, 'i');
+                    if (regex.test(fullText)) {
+                        gefundeneRechte.push(term);
+                    }
+                });
+
+                if (gefundeneRechte.length > 0) {
+                    belastungen.push("Abteilung II (Rechte & Belastungen) erkannt:\n- " + gefundeneRechte.join('\n- '));
+                } else if (/Abt\.?\s*II|Abteilung\s*II/i.test(fullText)) {
+                    belastungen.push("Hinweise auf Abteilung II gefunden, aber keine spezifischen Rechte erkannt.");
                 }
+
                 if (/Abt\.?\s*III|Abteilung\s*III|Grundschuld|Hypothek/i.test(fullText)) {
-                    belastungen.push("Hinweise auf Eintragungen in Abt. III (z.B. Grundschulden) gefunden.");
+                    belastungen.push("Abteilung III: Hinweise auf Grundschulden/Hypotheken gefunden.");
                 }
-                if (belastungen.length > 0) extBelastungen.value = belastungen.join('\n');
-                else extBelastungen.value = 'Keine offensichtlichen Hinweise auf Belastungen gefunden.';
+                
+                if (belastungen.length > 0) extBelastungen.value = belastungen.join('\n\n');
+                else extBelastungen.value = 'Keine offensichtlichen Hinweise auf Belastungen oder Dienstbarkeiten gefunden.';
                 
                 // 4. Vermietet
                 if (/vermietet|Mieteinnahmen|Mietverhältnis/i.test(fullText) && !/leerstehend|bezugsfrei|nicht vermietet/i.test(fullText)) {
@@ -546,6 +565,32 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else {
                     extVermietet.value = 'Unbekannt (Keine eindeutigen Hinweise)';
                 }
+
+                // 5. Baubeschreibung / Ausstattung
+                const ausstattung = [];
+                
+                const baujahrMatch = fullText.match(/Baujahr\s*:?\s*(\d{4})/i);
+                if (baujahrMatch) ausstattung.push("Baujahr: " + baujahrMatch[1]);
+                
+                const heizungMatch = fullText.match(/(?:Heizung|Wärmeerzeuger|Heizungsart|Wärmeversorgung)[^\.]*?(Gas|Öl|Pellet|Wärmepumpe|Fernwärme|Elektro|Fußbodenheizung)/i);
+                if (heizungMatch) ausstattung.push("Heizung: " + heizungMatch[1]);
+                
+                const fensterMatch = fullText.match(/Fenster[^\.]*?(Kunststoff|Holz|Aluminium|zweifach|dreifach|isolierverglast)/i);
+                if (fensterMatch) ausstattung.push("Fenster: " + fensterMatch[1]);
+                
+                const dachMatch = fullText.match(/Dach[^\.]*?(Satteldach|Pultdach|Flachdach|Walmdach|Ziegel|Betonstein)/i);
+                if (dachMatch) ausstattung.push("Dach: " + dachMatch[1]);
+                
+                const fassadeMatch = fullText.match(/Fassade[^\.]*?(Putz|Klinker|Wärmedämmverbundsystem|WDVS|Holz)/i);
+                if (fassadeMatch) ausstattung.push("Fassade: " + fassadeMatch[1]);
+                
+                if (extAusstattung) {
+                    if (ausstattung.length > 0) {
+                        extAusstattung.value = ausstattung.join('\n');
+                    } else {
+                        extAusstattung.value = "Keine spezifischen Details zur Ausstattung/Bauweise gefunden.";
+                    }
+                }
                 
                 pdfLoading.style.display = 'none';
                 extractedData.style.display = 'block';
@@ -553,7 +598,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (err) {
                 console.error(err);
                 pdfLoading.style.display = 'none';
-                alert('Fehler beim Lesen der PDF-Datei.');
+                alert('Fehler beim Lesen der PDF-Dateien.');
             }
         });
     }

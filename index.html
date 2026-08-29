@@ -10,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#1e3a8a">
     <link rel="apple-touch-icon" href="icon-192.jpg">
@@ -23,12 +24,55 @@
                 <p class="subtitle">Verfahrensrechner</p>
             </div>
             <div class="tab-nav">
+                <button class="tab-btn" data-target="beschreibung-view" id="tab-beschreibung">Beschreibung</button>
                 <button class="tab-btn active" data-target="sachwert-view" id="tab-sachwert">Sachwert</button>
                 <button class="tab-btn" data-target="ertragswert-view" id="tab-ertragswert">Ertragswert</button>
                 <button class="tab-btn" data-target="vergleichswert-view" id="tab-vergleichswert">Vergleichswert</button>
                 <button class="tab-btn" data-target="zusammenfassung-view" id="tab-zusammenfassung">Zusammenfassung</button>
             </div>
         </header>
+
+        <!-- BESCHREIBUNG VIEW -->
+        <div id="beschreibung-view" class="view-container">
+            <main class="calculator-grid">
+                <section class="card section-beschreibung">
+                    <h2>Objektbeschreibung (PDF Import)</h2>
+                    <p class="help-text">Lade hier ein Exposé oder Dokument als PDF hoch, um automatisch Daten zu extrahieren.</p>
+                    
+                    <div class="input-group mt-3">
+                        <input type="file" id="pdfUpload" accept="application/pdf" style="padding: 10px; border: 1px dashed var(--border-color); width: 100%; border-radius: var(--border-radius);">
+                    </div>
+                    
+                    <div id="pdfLoading" style="display: none;" class="mt-3">
+                        <p style="color: var(--primary-color); font-weight: 500;">Lese PDF... Bitte warten.</p>
+                    </div>
+
+                    <div id="extractedData" style="display: none;" class="mt-4">
+                        <h3 style="margin-bottom: 1rem;">Extrahierte Daten</h3>
+                        
+                        <div class="input-group">
+                            <label>1. Grundstücksgröße</label>
+                            <input type="text" id="extGrundstueck" placeholder="Wird ermittelt...">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>2. Wohnfläche</label>
+                            <input type="text" id="extWohnflaeche" placeholder="Wird ermittelt...">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>3. Belastungen im Grundbuch</label>
+                            <textarea id="extBelastungen" rows="3" placeholder="Keine offensichtlichen Hinweise gefunden..."></textarea>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label>4. Ist das Objekt vermietet?</label>
+                            <input type="text" id="extVermietet" placeholder="Unbekannt">
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
 
         <!-- SACHWERT VIEW -->
         <div id="sachwert-view" class="view-container active">

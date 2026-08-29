@@ -1,11 +1,13 @@
 document.addEventListener('DOMContentLoaded', () => {
     
     // Tab Switching
+    const tabBeschreibung = document.getElementById('tab-beschreibung');
     const tabSachwert = document.getElementById('tab-sachwert');
     const tabErtragswert = document.getElementById('tab-ertragswert');
     const tabVergleichswert = document.getElementById('tab-vergleichswert');
     const tabZusammenfassung = document.getElementById('tab-zusammenfassung');
     
+    const viewBeschreibung = document.getElementById('beschreibung-view');
     const viewSachwert = document.getElementById('sachwert-view');
     const viewErtragswert = document.getElementById('ertragswert-view');
     const viewVergleichswert = document.getElementById('vergleichswert-view');
@@ -13,10 +15,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function switchTab(tab) {
         // Reset all
-        [tabSachwert, tabErtragswert, tabVergleichswert, tabZusammenfassung].forEach(t => t && t.classList.remove('active'));
-        [viewSachwert, viewErtragswert, viewVergleichswert, viewZusammenfassung].forEach(v => v && v.classList.remove('active'));
+        [tabBeschreibung, tabSachwert, tabErtragswert, tabVergleichswert, tabZusammenfassung].forEach(t => t && t.classList.remove('active'));
+        [viewBeschreibung, viewSachwert, viewErtragswert, viewVergleichswert, viewZusammenfassung].forEach(v => v && v.classList.remove('active'));
 
-        if(tab === 'sachwert') {
+        if(tab === 'beschreibung') {
+            if(tabBeschreibung) tabBeschreibung.classList.add('active');
+            if(viewBeschreibung) viewBeschreibung.classList.add('active');
+        } else if(tab === 'sachwert') {
             tabSachwert.classList.add('active');
             viewSachwert.classList.add('active');
         } else if(tab === 'ertragswert') {
@@ -31,6 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    if(tabBeschreibung) tabBeschreibung.addEventListener('click', () => switchTab('beschreibung'));
     if(tabSachwert) tabSachwert.addEventListener('click', () => switchTab('sachwert'));
     if(tabErtragswert) tabErtragswert.addEventListener('click', () => switchTab('ertragswert'));
     if(tabVergleichswert) tabVergleichswert.addEventListener('click', () => switchTab('vergleichswert'));
@@ -473,6 +479,85 @@ document.addEventListener('DOMContentLoaded', () => {
     
     if (typeof window.initChart === 'function') window.initChart();
     
+    // PDF Parsing Logic
+    const pdfUpload = document.getElementById('pdfUpload');
+    const pdfLoading = document.getElementById('pdfLoading');
+    const extractedData = document.getElementById('extractedData');
+    
+    if (pdfUpload) {
+        pdfUpload.addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            if (typeof pdfjsLib === 'undefined') {
+                alert('PDF.js Bibliothek konnte nicht geladen werden. Bitte prüfe deine Internetverbindung.');
+                return;
+            }
+            
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            
+            pdfLoading.style.display = 'block';
+            extractedData.style.display = 'none';
+            
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
+                let fullText = '';
+                
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const textContent = await page.getTextContent();
+                    const pageText = textContent.items.map(item => item.str).join(' ');
+                    fullText += pageText + ' \n';
+                }
+                
+                // Regex Extractions
+                const extGrundstueck = document.getElementById('extGrundstueck');
+                const extWohnflaeche = document.getElementById('extWohnflaeche');
+                const extBelastungen = document.getElementById('extBelastungen');
+                const extVermietet = document.getElementById('extVermietet');
+                
+                // 1. Grundstücksgröße
+                const grundstueckMatch = fullText.match(/(?:Grundstück|Grundstücksfläche|Grundstücksgröße|Fläche)[^\d]*?(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d+)?)\s*m²/i);
+                if (grundstueckMatch) extGrundstueck.value = grundstueckMatch[1] + ' m²';
+                else extGrundstueck.value = 'Nicht gefunden';
+                
+                // 2. Wohnfläche
+                const wohnflaecheMatch = fullText.match(/Wohnfläche[^\d]*?(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d+)?)\s*m²/i);
+                if (wohnflaecheMatch) extWohnflaeche.value = wohnflaecheMatch[1] + ' m²';
+                else extWohnflaeche.value = 'Nicht gefunden';
+                
+                // 3. Belastungen (Abt II / Abt III)
+                const belastungen = [];
+                if (/Abt\.?\s*II|Abteilung\s*II|Dienstbarkeit|Wohnrecht|Nießbrauch|Reallast/i.test(fullText)) {
+                    belastungen.push("Hinweise auf Eintragungen in Abt. II (z.B. Dienstbarkeiten) gefunden.");
+                }
+                if (/Abt\.?\s*III|Abteilung\s*III|Grundschuld|Hypothek/i.test(fullText)) {
+                    belastungen.push("Hinweise auf Eintragungen in Abt. III (z.B. Grundschulden) gefunden.");
+                }
+                if (belastungen.length > 0) extBelastungen.value = belastungen.join('\n');
+                else extBelastungen.value = 'Keine offensichtlichen Hinweise auf Belastungen gefunden.';
+                
+                // 4. Vermietet
+                if (/vermietet|Mieteinnahmen|Mietverhältnis/i.test(fullText) && !/leerstehend|bezugsfrei|nicht vermietet/i.test(fullText)) {
+                    extVermietet.value = 'Ja (Hinweise auf Vermietung gefunden)';
+                } else if (/leerstehend|bezugsfrei|frei werdend|nicht vermietet/i.test(fullText)) {
+                    extVermietet.value = 'Nein (Hinweise auf Leerstand/Bezugsfreiheit)';
+                } else {
+                    extVermietet.value = 'Unbekannt (Keine eindeutigen Hinweise)';
+                }
+                
+                pdfLoading.style.display = 'none';
+                extractedData.style.display = 'block';
+                
+            } catch (err) {
+                console.error(err);
+                pdfLoading.style.display = 'none';
+                alert('Fehler beim Lesen der PDF-Datei.');
+            }
+        });
+    }
+
     calculateAll();
 });
 

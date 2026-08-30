@@ -529,14 +529,32 @@ document.addEventListener('DOMContentLoaded', () => {
                 const extAusstattung = document.getElementById('extAusstattung');
                 
                 // 1. Grundstücksgröße
-                const grundstueckMatch = fullText.match(/(?:Grundstück|Grundstücksfläche|Grundstücksgröße|Fläche)[^\d]*?(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d+)?)\s*m²/i);
-                if (grundstueckMatch) extGrundstueck.value = grundstueckMatch[1] + ' m²';
-                else extGrundstueck.value = 'Nicht gefunden';
+                let grundstueckVal = '';
+                const grundstueckMatch = fullText.match(/(?:Grundstücksfläche|Grundstücksgröße|Grundstück|Fläche|Größe)[^\d]*?(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d+)?)\s*(?:m²|qm|Quadratmeter)/i);
+                const grundbuchMatch = fullText.match(/(?:Größe|Fläche)[^\d]*?(\d{1,2})\s+(\d{2})\s+(\d{2})\b/i);
+
+                if (grundstueckMatch) {
+                    grundstueckVal = grundstueckMatch[1] + ' m²';
+                } else if (grundbuchMatch) {
+                    const ha = parseInt(grundbuchMatch[1], 10) || 0;
+                    const ar = parseInt(grundbuchMatch[2], 10) || 0;
+                    const mq = parseInt(grundbuchMatch[3], 10) || 0;
+                    const totalSqm = (ha * 10000) + (ar * 100) + mq;
+                    if (totalSqm > 0) grundstueckVal = totalSqm + ' m² (aus ha/a/m²)';
+                }
+                extGrundstueck.value = grundstueckVal || 'Nicht gefunden';
                 
                 // 2. Wohnfläche
-                const wohnflaecheMatch = fullText.match(/Wohnfläche[^\d]*?(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d+)?)\s*m²/i);
-                if (wohnflaecheMatch) extWohnflaeche.value = wohnflaecheMatch[1] + ' m²';
-                else extWohnflaeche.value = 'Nicht gefunden';
+                let wohnflaecheVal = '';
+                const wohnflaecheMatch = fullText.match(/(?:Gesamtwohnfläche|Wohnfläche|Wfl\.?|Wohnfl\.?|Wohnnutzfläche)[^\d]*?(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d+)?)\s*(?:m²|qm|Quadratmeter)/i);
+                
+                if (wohnflaecheMatch) {
+                    wohnflaecheVal = wohnflaecheMatch[1] + ' m²';
+                } else {
+                    const simpleAreaMatch = fullText.match(/(?:Fläche|Gesamt)[^\d]*?(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d+)?)\s*(?:m²|qm|Quadratmeter)/i);
+                    if (simpleAreaMatch) wohnflaecheVal = simpleAreaMatch[1] + ' m² (ungenaue Zuordnung)';
+                }
+                extWohnflaeche.value = wohnflaecheVal || 'Nicht gefunden';
                 
                 // 3. Belastungen (Abt II / Abt III & Grunddienstbarkeiten)
                 const belastungen = [];

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'immo-rechner-v6';
+const CACHE_NAME = 'immo-rechner-v7';
 const ASSETS = [
     './',
     './index.html',
@@ -6,7 +6,9 @@ const ASSETS = [
     './script.js',
     './icon-192.jpg',
     './icon-512.jpg',
-    'https://cdn.jsdelivr.net/npm/chart.js'
+    './lib/chart.js',
+    './lib/pdf.min.js',
+    './lib/pdf.worker.min.js'
 ];
 
 self.addEventListener('install', (e) => {

@@ -377,7 +377,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.saveState = function() {
         const state = { inputs: {}, rentItems: [], vglItems: [] };
         
-        document.querySelectorAll('input[id], select[id]').forEach(el => {
+        document.querySelectorAll('input[id], select[id], textarea[id]').forEach(el => {
             state.inputs[el.id] = el.value;
         });
 
@@ -412,6 +412,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 for (const [id, value] of Object.entries(state.inputs)) {
                     const el = document.getElementById(id);
                     if (el) el.value = value;
+                }
+                
+                // Show PDF extracted data block if data exists
+                const extDataBlock = document.getElementById('extractedData');
+                if (extDataBlock && state.inputs['extGrundstueck']) {
+                    extDataBlock.style.display = 'block';
                 }
             }
             
@@ -594,6 +600,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 
                 pdfLoading.style.display = 'none';
                 extractedData.style.display = 'block';
+                if (typeof window.saveState === 'function') window.saveState();
                 
             } catch (err) {
                 console.error(err);

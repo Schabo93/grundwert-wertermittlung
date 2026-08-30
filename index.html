@@ -68,9 +68,12 @@
                         </div>
 
                         <div class="input-group">
-                            <label>5. Ausstattung & Baubeschreibung</label>
-                            <textarea id="extAusstattung" rows="5" placeholder="Erkannte Details wie Baujahr, Heizung, Fenster, Dach..."></textarea>
+                            <label>5. Bauweise & Ausstattung</label>
+                            <textarea id="extAusstattung" rows="4" readonly class="mt-1" style="width: 100%; border-radius: 4px; border: 1px solid #ccc; padding: 8px;"></textarea>
                         </div>
+                        
+                        <button type="button" class="primary-btn mt-4" id="btnTransferData" style="width: 100%;">Extrahierte Daten in den Rechner übernehmen</button>
+                        <p id="transferSuccessMsg" style="display: none; color: #16a34a; margin-top: 10px; font-weight: 500; text-align: center;">✓ Daten erfolgreich übernommen!</p>
                     </div>
                 </section>
             </main>
@@ -287,12 +290,23 @@
                         <span class="value" id="res_sachwertGebaudeAussen">0,00 €</span>
                     </div>
 
-                    <div class="input-group mt-3">
-                        <label for="bodenwert">Bodenwert</label>
+                    <div class="input-group">
+                        <label for="grundstuecksflaeche">Grundstücksfläche</label>
                         <div class="input-with-unit">
-                            <input type="number" id="bodenwert" class="sync-bodenwert" placeholder="0.00" step="0.01" min="0">
-                            <span class="unit">€</span>
+                            <input type="number" id="grundstuecksflaeche" placeholder="0.00" step="0.01" min="0">
+                            <span class="unit">m²</span>
                         </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="bodenrichtwert">Bodenrichtwert (BRW)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="bodenrichtwert" placeholder="0.00" step="0.01" min="0">
+                            <span class="unit">€ / m²</span>
+                        </div>
+                    </div>
+                    <div class="result-row">
+                        <span>Bodenwert (Fläche × BRW)</span>
+                        <span class="value" id="res_bodenwert_calc">0,00 €</span>
                     </div>
 
                     <div class="result-row highlight-result primary-result">
@@ -383,12 +397,9 @@
 
                 <section class="card section-bodenwertverzinsung">
                     <h2>3. Bodenwert & Verzinsung</h2>
-                    <div class="input-group">
-                        <label for="bodenwert_ertrag">Bodenwert</label>
-                        <div class="input-with-unit">
-                            <input type="number" id="bodenwert_ertrag" class="sync-bodenwert" placeholder="0.00" step="0.01" min="0">
-                            <span class="unit">€</span>
-                        </div>
+                    <div class="result-row mb-3">
+                        <span>Bodenwert (übernommen)</span>
+                        <span class="value" id="res_bodenwert_ertrag">0,00 €</span>
                     </div>
                     <div class="input-group">
                         <label for="liegenschaftszins">Liegenschaftszins (p) <span class="tooltip" data-tooltip="Der Liegenschaftszinssatz spiegelt die marktübliche Verzinsung des Grundstücks wider.">(?)</span></label>

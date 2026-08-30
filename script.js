@@ -773,7 +773,14 @@ function calculateSachwert() {
     const sachwertGebaudeAussen = gebaeudesachwert + aussenanlagenBetrag;
     setRes('res_sachwertGebaudeAussen', formatCurrency(sachwertGebaudeAussen));
 
-    const bodenwert = getVal('bodenwert');
+    const flaeche = getVal('grundstuecksflaeche');
+    const brw = getVal('bodenrichtwert');
+    const bodenwert = flaeche * brw;
+    setRes('res_bodenwert_calc', formatCurrency(bodenwert));
+    
+    // Also set it for Ertragswert display
+    setRes('res_bodenwert_ertrag', formatCurrency(bodenwert));
+
     const vorlaeufigerSachwert = sachwertGebaudeAussen + bodenwert;
     setRes('res_vorlaeufigerSachwert', formatCurrency(vorlaeufigerSachwert));
 
@@ -839,7 +846,9 @@ function calculateErtragswert() {
     setRes('res_jahresreinertrag', formatCurrency(jahresreinertrag));
 
     // 3. Bodenwertverzinsung
-    const bodenwert = getVal('bodenwert_ertrag');
+    const flaeche = getVal('grundstuecksflaeche');
+    const brw = getVal('bodenrichtwert');
+    const bodenwert = flaeche * brw;
     const liegenschaftszins = getVal('liegenschaftszins');
     const bodenwertverzinsung = bodenwert * (liegenschaftszins / 100);
     setRes('res_bodenwertverzinsung', '- ' + formatCurrency(bodenwertverzinsung));

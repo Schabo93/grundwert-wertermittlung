@@ -116,9 +116,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if(btnAddWohnung) btnAddWohnung.addEventListener('click', () => addRentItem('wohnung'));
     if(btnAddStellplatz) btnAddStellplatz.addEventListener('click', () => addRentItem('stellplatz'));
 
-    // Sync Bodenwert, RND and boG between tabs
+    // Sync RND and boG between tabs
     const syncFields = [
-        { sachwert: 'bodenwert', ertragswert: 'bodenwert_ertrag' },
         { sachwert: 'rnd', ertragswert: 'rnd_ertrag' },
         { sachwert: 'bog', ertragswert: 'bog_ertrag', vergleichswert: 'bog_vgl' }
     ];
@@ -496,7 +495,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!files || files.length === 0) return;
             
             if (typeof pdfjsLib === 'undefined') {
-                alert('PDF.js Bibliothek konnte nicht geladen werden. Bitte prüfe deine Internetverbindung.');
+                alert('PDF.js Bibliothek konnte nicht geladen werden. Die Datei lib/pdf.min.js fehlt.');
                 return;
             }
             
@@ -801,7 +800,7 @@ function calculateErtragswert() {
     // 1. Jahresrohertrag
     let jahresrohertrag = 0;
     
-    document.querySelectorAll('.rent-item').forEach(item => {
+    document.querySelectorAll('#rent-items-container .rent-item').forEach(item => {
         const areaEl = item.querySelector('.rent-area');
         const priceSqmEl = item.querySelector('.rent-price-sqm');
         const priceMonthEl = item.querySelector('.rent-price-month');
